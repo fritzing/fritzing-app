@@ -25,6 +25,10 @@ Fritzing uses the Qt5 libraries. On Ubuntu, they can be installed like this:
 
 "sudo apt install libqt5printsupport5 libqt5xml5 libqt5sql5 libqt5serialport5 libqt5sql5-sqlite".
 
+On openSUSE, they can be installed like this:
+
+"sudo zypper install libQt5PrintSupport5 libQt5Xml5 libQt5Sql5 libQt5SerialPort5 libQt5Sql5-sqlite".
+
 ## Notes on macOS
 To start Fritzing on macOS double-click the Fritzing application
 

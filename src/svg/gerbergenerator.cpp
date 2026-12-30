@@ -992,6 +992,17 @@ QString checkMountTechnology(const QString &package)
 	return "SMT";
 }
 
+// True if the part has pins on any layer of the board. The pins may all be on
+// another layer than the item itself, so ItemBase::hasConnectors() is not enough.
+static bool hasPinsOnBoard(ItemBase * itemBase)
+{
+	const auto connectors = itemBase->modelPart()->connectors();
+	for (Connector * connector : connectors) {
+		if (connector->connectorItem(ViewLayer::PCBView) != nullptr) return true;
+	}
+	return false;
+}
+
 void GerberGenerator::exportPickAndPlace(const QString & prefix, const QString & exportDir, ItemBase * board, PCBSketchWidget * sketchWidget, bool displayMessageBoxes)
 {
 	QPointF bottomLeft = board->sceneBoundingRect().bottomLeft();
@@ -1065,7 +1076,7 @@ void GerberGenerator::exportPickAndPlace(const QString & prefix, const QString &
 
 	// Collect items into list
 	Q_FOREACH (ItemBase * itemBase, itemBases) {
-		if (!itemBase->hasConnectors()) {
+		if (!hasPinsOnBoard(itemBase)) {
 			// Skip items like logos, images, ...
 			continue;
 		}

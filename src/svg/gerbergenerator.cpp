@@ -955,9 +955,23 @@ bool GerberGenerator::dealWithMultipleContours(QDomElement & root, bool displayM
 	return true;
 }
 
+// True if the pins go through the board: each one has copper on both sides.
+// Parts that also have surface mount pins do not count.
+static bool hasOnlyThroughHolePins(ItemBase * itemBase)
+{
+	const auto connectors = itemBase->modelPart()->connectors();
+	for (Connector * connector : connectors) {
+		if (connector->connectorItemByViewLayerID(ViewLayer::PCBView, ViewLayer::Copper0) == nullptr ||
+			connector->connectorItemByViewLayerID(ViewLayer::PCBView, ViewLayer::Copper1) == nullptr) {
+			return false;
+		}
+	}
+	return !connectors.isEmpty();
+}
+
 // Helper to annotate SMT / THT, so it is clear when drilling or
 // a different pick and place method is required
-QString checkMountTechnology(const QString &package)
+QString checkMountTechnology(const QString &package, ItemBase * itemBase)
 {
 	if (package.isEmpty()) {
 		return "MANUAL";
@@ -989,7 +1003,9 @@ QString checkMountTechnology(const QString &package)
 			}
 		}
 	}
-	return "SMT";
+
+	// The name does not say, so look at the pins
+	return hasOnlyThroughHolePins(itemBase) ? "THT" : "SMT";
 }
 
 void GerberGenerator::exportPickAndPlace(const QString & prefix, const QString & exportDir, ItemBase * board, PCBSketchWidget * sketchWidget, bool displayMessageBoxes)
@@ -1090,7 +1106,7 @@ void GerberGenerator::exportPickAndPlace(const QString & prefix, const QString &
 		double angle = atan2(transform.m12(), transform.m11()) * halfCircleDegrees / M_PI;
 
 		QString package = itemBase->modelPart()->properties().value("package");
-		QString mount = checkMountTechnology(package);
+		QString mount = checkMountTechnology(package, itemBase);
 
 		PnPItem item;
 		item.instanceTitle = itemBase->instanceTitle();

@@ -1087,7 +1087,10 @@ void GerberGenerator::exportPickAndPlace(const QString & prefix, const QString &
 		QTransform transform = itemBase->transform();
 		// doesn't account for scaling
 		constexpr double halfCircleDegrees = 180;
+		// In scene coordinates y points down, so positive is clockwise. The file
+		// needs counterclockwise angles, from 0 up to 360.
 		double angle = atan2(transform.m12(), transform.m11()) * halfCircleDegrees / M_PI;
+		angle = fmod(2 * halfCircleDegrees - angle, 2 * halfCircleDegrees);
 
 		QString package = itemBase->modelPart()->properties().value("package");
 		QString mount = checkMountTechnology(package);
